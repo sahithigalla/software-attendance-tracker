@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Dashboard — Attendance Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    const API_BASE = "http://localhost:4000/api";
+
+    window.onload = () => {
+      const user = JSON.parse(localStorage.getItem("user"));
+      if (!user || user.role !== "student") {
+        alert("Please log in as a student.");
+        location.href = "login.html";
+        return;
+      }
+      document.getElementById("studentName").textContent = user.name;
+      loadAttendance(user.name);
+    };
+
+    function logout() {
+      localStorage.removeItem("user");
+      location.href = "login.html";
+    }
+
+    function loadAttendance(studentName) {
+      fetch(`${API_BASE}/attendance`)
+        .then((r) => r.json())
+        .then((data) => {
+          const tbody = document.querySelector("tbody");
+          tbody.innerHTML = "";
+          const studentRecords = data.filter(a => a.student === studentName);
+
+          if (!studentRecords.length) {
+            tbody.innerHTML = "<tr><td colspan='3'>No records found</td></tr>";
+            return;
+          }
+
+          let presentCount = 0;
+          studentRecords.forEach(row => {
+            if (row.status === "Present") presentCount++;
+            tbody.innerHTML += `<tr><td>${row.date}</td><td>CS101</td><td>${row.status}</td></tr>`;
+          });
+
+          const percent = Math.round((presentCount / studentRecords.length) * 100);
+          document.getElementById("attendancePercent").textContent = percent + "%";
+        });
+    }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">AT</div>
+        <div>
+          <div class="title">Student Dashboard</div>
+          <div class="subtitle">Welcome, <span id="studentName"></span></div>
+        </div>
+      </div>
+      <nav class="nav-right">
+        <button class="btn" onclick="logout()">Logout</button>
+      </nav>
+    </header>
+
+    <main style="margin-top:18px">
+      <div class="card">
+        <h2 style="margin:0;color:var(--navy)">Attendance Summary</h2>
+        <p style="margin:4px 0;color:var(--muted)">Personal attendance record</p>
+        <div style="font-size:22px;font-weight:700;color:var(--accent)">Overall: <span id="attendancePercent">0%</span></div>
+      </div>
+
+      <section style="margin-top:16px">
+        <div class="card">
+          <h3 style="margin:0 0 10px 0;color:var(--navy)">Attendance Records</h3>
+          <table class="table">
+            <thead><tr><th>Date</th><th>Course</th><th>Status</th></tr></thead>
+            <tbody><tr><td colspan="3">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div class="footer">Student view — connected to backend, displays personal attendance.</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Login — Attendance Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    const API_BASE = "http://localhost:4000/api";
+
+    function adminLogin() {
+      const email = document.querySelector('input[type="email"]').value;
+      const password = document.querySelector('input[type="password"]').value;
+
+      fetch(`${API_BASE}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.user && data.user.role === "admin") {
+          localStorage.setItem("user", JSON.stringify(data.user));
+          location.href = "admin.html";
+        } else {
+          alert("Invalid admin credentials");
+        }
+      })
+      .catch(() => alert("Error connecting to backend"));
+    }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">AT</div>
+        <div>
+          <div class="title">Admin Login</div>
+          <div class="subtitle">Administrator Access Only</div>
+        </div>
+      </div>
+    </header>
+
+    <main style="margin-top:18px;max-width:720px">
+      <div class="card">
+        <h2 style="margin-top:0;color:var(--navy)">Admin Sign In</h2>
+        <p style="margin-top:0;color:var(--muted)">Restricted access to administrative tools.</p>
+
+        <div style="margin-top:14px">
+          <label>Email</label>
+          <input class="input" type="email" placeholder="admin@example.com" required>
+        </div>
+        <div style="margin-top:12px">
+          <label>Password</label>
+          <input class="input" type="password" placeholder="••••••••" required>
+        </div>
+
+        <div style="margin-top:16px;display:flex;gap:10px;align-items:center">
+          <button class="btn secondary" type="button" onclick="adminLogin()">Sign in</button>
+          <a class="btn" href="index.html">Back</a>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

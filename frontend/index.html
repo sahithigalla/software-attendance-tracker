@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Online Student Attendance Tracker — Home</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header" role="banner">
+      <a class="brand" href="index.html" aria-label="Attendance Tracker Home">
+        <div class="logo" aria-hidden="true">AT</div>
+        <div>
+          <div class="title">Attendance Tracker</div>
+          <div class="subtitle">Simple. Secure. Reliable.</div>
+        </div>
+      </a>
+
+      <nav class="nav-right">
+        <a class="btn" href="login.html">Student / Teacher Login</a>
+        <a class="btn secondary" href="admin-login.html">Admin Login</a>
+      </nav>
+
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="left">
+          <h1 id="hero-title">Online Student Attendance Tracker</h1>
+          <p>Automate attendance, monitor trends, and keep students informed. A minimal, accessible UI ready to be connected to your backend.</p>
+          <div style="margin-top:14px">
+            <a class="btn secondary" href="login.html">Get started</a>
+          </div>
+        </div>
+        <div style="width:40%">
+          <div class="card">
+            <h3>Key Features</h3>
+            <p>Role-based access, attendance marking, student view, admin reporting, import/export (CSV) & notifications.</p>
+            <hr style="margin:12px 0;border:none;border-top:1px solid #eef2ff">
+            <div class="row">
+              <div style="min-width:0">
+                <strong>FRs</strong>
+                <p style="margin:6px 0;color:var(--muted);font-size:13px">Teacher mark, Student view, Admin reports — as specified in the SRS.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid" aria-label="Overview cards">
+        <article class="card">
+          <h3>Teachers</h3>
+          <p>Quickly mark daily attendance and review class history.</p>
+        </article>
+        <article class="card">
+          <h3>Students</h3>
+          <p>View personal attendance, check alerts for low attendance.</p>
+        </article>
+        <article class="card">
+          <h3>Administrators</h3>
+          <p>Manage users, generate reports, and export attendance records.</p>
+        </article>
+      </section>
+
+      <section style="margin-top:22px" aria-labelledby="how-title">
+        <h2 id="how-title" style="margin:0 0 10px 0;color:var(--navy)">How it works</h2>
+        <div class="card">
+          <p style="margin:0;color:var(--muted)">Teachers select a class and session, mark present/absent, and the system aggregates attendance. Admins access reports and can export CSV for records.</p>
+        </div>
+      </section>
+
+      <div class="footer">Built as a project prototype — ready to integrate with backend & database. (Design follows SRS requirements.)</div>
+    </main>
+  </div>
+</body>
+</html>

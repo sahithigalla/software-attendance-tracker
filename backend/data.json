@@ -1,0 +1,34 @@
+{
+  "users": [
+    {
+      "email": "teacher@example.com",
+      "password": "teacher123",
+      "role": "teacher",
+      "name": "Dr. Ravi"
+    },
+    {
+      "email": "student@example.com",
+      "password": "student123",
+      "role": "student",
+      "name": "Sahithi Galla"
+    },
+    {
+      "email": "admin@example.com",
+      "password": "admin123",
+      "role": "admin",
+      "name": "Admin User"
+    }
+  ],
+  "attendance": [
+    {
+      "date": "2025-10-25",
+      "student": "Sahithi Galla",
+      "status": "Present"
+    },
+    {
+      "date": "2025-10-27",
+      "student": "Sahithi Galla",
+      "status": "Present"
+    }
+  ]
+}
