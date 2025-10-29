@@ -5,81 +5,106 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Teacher Dashboard — Attendance Tracker</title>
   <link rel="stylesheet" href="style.css">
-  <script>
-    const API_BASE = "http://localhost:4000/api";
+<script>
+  const API_BASE = "http://localhost:4000/api";
 
-    window.onload = () => {
-      const user = JSON.parse(localStorage.getItem("user"));
-      if (!user || user.role !== "teacher") {
-        alert("Please log in as a teacher.");
-        location.href = "login.html";
-        return;
-      }
-      document.getElementById("teacherName").textContent = user.name;
-      loadAttendance();
-    };
-
-    function logout() {
-      localStorage.removeItem("user");
+  window.onload = () => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (!user || user.role !== "teacher") {
+      alert("Please log in as a teacher.");
       location.href = "login.html";
+      return;
     }
+    document.getElementById("teacherName").textContent = user.name;
+    loadAttendance();
+  };
 
-    function loadAttendance() {
-      fetch(`${API_BASE}/attendance`)
-        .then((r) => r.json())
-        .then((data) => {
-          const tbody = document.querySelector("tbody");
-          tbody.innerHTML = "";
-          data.forEach((row, i) => {
-            const on = row.status === "Present" ? "on" : "";
-            tbody.innerHTML += `
-              <tr>
-                <td>${i + 1}</td>
-                <td>${row.student}</td>
-                <td>
-                  <div class="switch" onclick="toggle(this.querySelector('.checkbox'))">
-                    <div class="checkbox ${on}"><div class="dot"></div></div>
-                    <small>${row.status}</small>
-                  </div>
-                </td>
-              </tr>`;
-          });
-        });
-    }
+  function logout() {
+    localStorage.removeItem("user");
+    location.href = "login.html";
+  }
 
-    function toggle(el) {
-      el.classList.toggle("on");
-      const label = el.parentElement.querySelector("small");
-      label.textContent = el.classList.contains("on") ? "Present" : "Absent";
-    }
-
-    function saveAttendance() {
-      const rows = document.querySelectorAll("tbody tr");
-      const date = new Date().toISOString().slice(0, 10);
-      rows.forEach((row) => {
-        const name = row.children[1].textContent.trim();
-        const checkbox = row.querySelector(".checkbox");
-        const status = checkbox.classList.contains("on") ? "Present" : "Absent";
-
-        fetch(`${API_BASE}/attendance`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ date, student: name, status }),
+  function loadAttendance() {
+    fetch(`${API_BASE}/attendance`)
+      .then((r) => r.json())
+      .then((data) => {
+        const tbody = document.querySelector("tbody");
+        tbody.innerHTML = "";
+        data.forEach((row, i) => {
+          const on = row.status === "Present" ? "on" : "";
+          tbody.innerHTML += `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${row.student}</td>
+              <td>
+                <div class="switch" onclick="toggle(this.querySelector('.checkbox'))">
+                  <div class="checkbox ${on}"><div class="dot"></div></div>
+                  <small>${row.status}</small>
+                </div>
+              </td>
+            </tr>`;
         });
       });
-      alert("Attendance saved!");
+  }
+
+  function toggle(el) {
+    el.classList.toggle("on");
+    const label = el.parentElement.querySelector("small");
+    label.textContent = el.classList.contains("on") ? "Present" : "Absent";
+  }
+
+  function saveAttendance() {
+    const rows = document.querySelectorAll("tbody tr");
+    const date = new Date().toISOString().slice(0, 10);
+    rows.forEach((row) => {
+      const name = row.children[1].textContent.trim();
+      const checkbox = row.querySelector(".checkbox");
+      const status = checkbox.classList.contains("on") ? "Present" : "Absent";
+
+      fetch(`${API_BASE}/attendance`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date, student: name, status }),
+      });
+    });
+    alert("Attendance saved!");
+  }
+
+  // ---- AI Screenshot Upload and Extraction ----
+  async function handleScreenshotUpload() {
+    const file = document.getElementById("screenshot").files[0];
+    if (!file) {
+      alert("Please select a screenshot first.");
+      return;
     }
 
-    // Placeholder for future AI screenshot upload
-    function handleScreenshotUpload() {
-      const file = document.getElementById("screenshot").files[0];
-      if (!file) {
-        alert("Please select an image first.");
-        return;
+    const formData = new FormData();
+    formData.append("image", file);
+
+    try {
+      const res = await fetch(`${API_BASE}/ai/extract-names`, {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (data.csvFile) {
+        alert("✅ Names extracted successfully!");
+        const downloadUrl = `${API_BASE}/ai/download/${data.csvFile}`;
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = "extracted_names.csv";
+        link.click();
+      } else {
+        alert("⚠️ No names detected or error generating CSV.");
       }
-      alert("Feature coming soon: send this screenshot to an LLM to extract names and auto-mark attendance.");
+    } catch (err) {
+      console.error(err);
+      alert("❌ Error uploading or processing the screenshot.");
     }
-  </script>
+  }
+</script>
+
 </head>
 <body>
   <div class="container">
@@ -109,7 +134,7 @@
       </div>
 
       <div class="card" style="margin-top:18px;">
-        <h3>Upload Screenshot (Future AI Feature)</h3>
+        <h3>Upload Screenshot</h3>
         <p>This will use an LLM to read names from your screenshot and auto-mark attendance.</p>
         <input type="file" id="screenshot" accept="image/*">
         <button class="btn secondary" style="margin-top:8px" onclick="handleScreenshotUpload()">Upload Screenshot</button>
