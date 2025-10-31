@@ -11,3 +11,10 @@ Thumbs.db
 
 # Temporary
 *.tmp
+
+# Uploads / generated data
+backend/uploads/
+
+# Environment files
+.env
+backend/.env
